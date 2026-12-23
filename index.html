@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c3fa0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c3fa0'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff'/%3E%3Cpath d='M22 26l5 14 5-12 5 12 5-14M20 32h24' fill='none' stroke='%23cc2a1c' stroke-width='3.5'/%3E%3C/svg%3E">
+<title>계모임 회비 통장</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1226);--ink:light-dark(#141a2e,#eef1fb);--soft:light-dark(#525b75,#a9b3d0);--line:light-dark(#cfd6ea,#2c375c);--field:light-dark(#e6ecfd,#17214a);--cover:light-dark(#1c3fa0,#1a337d);--blue:light-dark(#1c3fa0,#9db6ff);--red:light-dark(#cc2a1c,#ff7f70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:28px max(5vw,16px)}.in{max-width:920px;margin:auto}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:0;background:none;border-radius:8px;padding:8px 14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{background:var(--cover);color:#fff;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.cover{background:var(--cover);color:#fff}
+.cover h1{font-size:20px;font-weight:500}
+.cover .bal{font-size:clamp(40px,11vw,68px);font-weight:700;line-height:1.15}
+.cover dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 0;border-top:1px solid #ffffff66;padding-top:14px}
+.cover dd{margin:0;font-size:clamp(20px,5.6vw,28px);font-weight:700}
+#note{margin-top:14px;background:#fff;color:#a51d11;padding:10px 14px;border-radius:8px}
+</style>
+<header class="band cover"><div class="in">
+<h1>계모임 회비 통장</h1>
+<p style="margin-top:18px">현재 잔액</p>
+<p class="bal num" id="bal">불러오는 중</p>
+<dl><div><dt>총 수입</dt><dd class="num" id="tin">–</dd></div><div><dt>총 지출</dt><dd class="num" id="tout">–</dd></div></dl>
+<p id="note" role="status" hidden></p>
+</div></header>
+<style>
+.bank{background:light-dark(#fff,#0c1226);border-bottom:1px solid var(--line)}.bank .in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.bank p{font-size:18px}.bank button{border:1px solid var(--blue);color:var(--blue)}.bank .b{display:flex;gap:8px}
+#gate{position:fixed;inset:0;background:var(--cover);color:#fff;overflow:auto;padding:12vh max(6vw,20px);z-index:5}
+#gate form{max-width:400px;margin:auto}#gate h2{font-size:32px;margin-bottom:12px}#gate input{width:100%;margin:16px 0 0;background:#fff;color:#141a2e}
+#gate button{width:100%;min-height:54px;background:#fff;color:#1c3fa0;font-weight:700;margin-top:8px}#ge{min-height:1.5em;margin-top:8px;font-weight:700}
+</style>
+<style>
+body{padding-bottom:84px}body #toast{bottom:84px;z-index:4}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{min-height:64px;border-radius:0;font-size:18px;color:var(--soft)}#tabs [aria-selected=true]{color:var(--blue);font-weight:700;box-shadow:inset 0 4px var(--blue)}
+#tabs i{font-style:normal;font-size:13px;font-weight:700;background:var(--red);color:light-dark(#fff,#250703);border-radius:99px;padding:2px 8px;margin-left:6px}
+#pin1{width:100%;border-radius:0;text-align:left;background:var(--field);padding:12px max(5vw,16px)}#pin1 span{display:block;max-width:920px;margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg{min-height:calc(100vh - 90px)}textarea{font:inherit;width:100%;min-height:120px;margin-top:4px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:inherit;padding:10px 12px;resize:vertical}
+dialog select{width:100%;margin-top:4px}
+.posts{list-style:none;margin:16px 0;padding:0}.posts p{white-space:pre-wrap;font-size:18px}.posts small{color:var(--soft);font-size:14px}
+.posts .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.posts .h button{color:var(--blue);font-size:15px;padding:4px 8px}
+#news li{border-top:2px solid var(--ink);padding:12px 0 20px}
+#chat li{max-width:86%;width:fit-content;background:var(--field);border-radius:12px;padding:6px 6px 10px 14px;margin:10px 0}#chat li.me{margin-left:auto;background:var(--cover);color:#fff}
+#chat .me small,#chat .me .h button{color:#fff}#chat p{padding-right:8px}#chat li.none,#news li.none{background:none;color:var(--soft);border:0;max-width:none;padding-left:0}
+#fch{position:sticky;bottom:64px;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#fch label{grid-column:1/-1;font-size:15px}#fch select{min-height:44px;margin-left:8px;font-size:16px}
+</style>
+<button id="pin1" data-tab="news" hidden><span></span></button>
+<div id="p-book"><section class="band bank" style="padding-block:16px"><div class="in"><div><b>모임 통장</b><p id="binfo">아직 적지 않았습니다.</p></div><div class="b"><button id="bcopy" hidden>계좌 복사</button><button id="bedit">통장 적기</button></div></div></section>
+<style>
+.dues{background:var(--field)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.nav{display:flex;align-items:center;margin-right:-10px}.nav b{min-width:7em;text-align:center}
+.nav button{font-size:26px;line-height:1;width:48px;padding:0}
+#seats{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#seats li{background:var(--bg);border-radius:10px;padding:14px 6px 6px;text-align:center}
+.seal{width:min(84px,100%);aspect-ratio:1;border-radius:50%;padding:0;border:2px dashed var(--line);color:var(--soft);font-size:16px}
+.on .seal{border:4px double var(--red);color:var(--red);font-weight:700;font-size:20px;transform:rotate(-9deg)}
+.nm{width:100%;padding:4px 2px;font-weight:700;font-size:18px}
+.nm small{display:block;font-weight:400;font-size:14px;color:var(--blue);text-decoration:underline}
+@media(min-width:760px){#seats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<section class="band dues"><div class="in">
+<div class="top"><h2>월회비 3만원</h2><div class="nav"><button id="prev" aria-label="이전 달">‹</button><b id="mon"></b><button id="next" aria-label="다음 달">›</button></div></div>
+<p id="dsum">&nbsp;</p>
+<ul id="seats"></ul>
+<p style="margin-top:12px;color:var(--soft);font-size:15px">동그라미를 누르면 납부 도장이 찍히고 수입에 3만원이 더해집니다. 다시 누르면 취소됩니다.</p>
+</div></section>
+<style>
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.acts button{min-height:54px;font-size:18px}
+.outb{background:var(--red);color:light-dark(#fff,#250703);font-weight:700}
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filt button{border:1px solid var(--line)}.filt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,input{min-height:48px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:17px}
+#psum{margin:14px 0 6px}
+#rows{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+#rows button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px}
+#rows b{font-size:18px}#rows small{font-size:14px;color:var(--soft);grid-column:1/-1}
+.i{color:var(--blue)}.o{color:var(--red)}
+#rows .none{padding:28px 2px;color:var(--soft)}
+</style>
+<main class="band"><div class="in">
+<h2>수입·지출 내역</h2>
+<div class="acts"><button class="main" id="addin">수입 적기</button><button class="outb" id="addout">지출 적기</button></div>
+<div class="filt"><button data-f="all" aria-pressed="true">전체</button><button data-f="in" aria-pressed="false">수입</button><button data-f="out" aria-pressed="false">지출</button><select id="per" aria-label="기간"><option value="">모든 기간</option></select></div>
+<p id="psum" class="num" style="white-space:normal"></p>
+<ul id="rows"><li class="none">불러오는 중입니다.</li></ul>
+<p style="margin-top:20px"><button id="chpin" style="border:1px solid var(--line)">모임 비밀번호 바꾸기</button></p>
+</div></main></div>
+<section id="p-news" class="band pg" hidden><div class="in"><div class="top"><h2>공지사항</h2><button class="main" id="addnews">공지 쓰기</button></div><ul id="news" class="posts"></ul></div></section>
+<section id="p-chat" class="band pg" hidden><div class="in"><h2>대화</h2><ul id="chat" class="posts"></ul>
+<form id="fch"><label>내 이름<select id="me"></select></label><input id="say" maxlength="1000" autocomplete="off" aria-label="할 말" placeholder="할 말을 적으세요"><button class="main">보내기</button></form></div></section>
+<div id="tabs" role="tablist"><button role="tab" data-tab="book" aria-selected="true">장부</button><button role="tab" data-tab="news" aria-selected="false">공지<i hidden>새 글</i></button><button role="tab" data-tab="chat" aria-selected="false">대화<i hidden>새 글</i></button></div>
+<style>
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:22px}
+dialog::backdrop{background:#060b1ccc}
+dialog label{display:block;margin-top:14px;font-weight:500}dialog input{width:100%;margin-top:4px}
+.err{color:var(--red);min-height:1.5em;margin-top:8px}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.foot .del{margin-right:auto;color:var(--red);padding-inline:4px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;min-height:60px}
+#toast button{font-weight:700;text-decoration:underline}
+</style>
+<dialog id="dtx" aria-labelledby="txh"><form id="ftx"><h2 id="txh"></h2>
+<label>금액 (원)<input id="amt" inputmode="numeric" autocomplete="off" placeholder="예: 50,000"></label>
+<label>내용<input id="desc" maxlength="60" autocomplete="off"></label>
+<label>날짜<input id="date" type="date"></label>
+<p class="err" id="txe" role="alert"></p>
+<div class="foot"><button type="button" class="del" id="del">삭제</button><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
+<dialog id="dnm" aria-labelledby="nmh"><form id="fnm"><h2 id="nmh">회원 이름 수정</h2>
+<label>이름<input id="name" maxlength="20" autocomplete="off"></label>
+<p class="err" id="nme" role="alert"></p>
+<div class="foot"><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
+<dialog id="dbk" aria-labelledby="bkh"><form id="fbk"><h2 id="bkh">모임 통장</h2>
+<label>은행<input id="bbank" maxlength="20" autocomplete="off" placeholder="예: 농협"></label>
+<label>계좌번호<input id="bno" maxlength="40" inputmode="numeric" autocomplete="off"></label>
+<label>예금주<input id="bown" maxlength="20" autocomplete="off"></label>
+<p class="err" id="bke" role="alert"></p>
+<div class="foot"><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
+<dialog id="dnw" aria-labelledby="nwh"><form id="fnw"><h2 id="nwh">공지 쓰기</h2>
+<label>쓰는 사람<select id="nwho"></select></label>
+<label>내용<textarea id="ntext" maxlength="1000" placeholder="예: 1월 모임은 둘째 주 토요일 6시입니다."></textarea></label>
+<p class="err" id="nwe" role="alert"></p>
+<div class="foot"><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
+<dialog id="dpn" aria-labelledby="pnh"><form id="fpn"><h2 id="pnh">모임 비밀번호 바꾸기</h2>
+<label>새 비밀번호 (4자 이상)<input id="npin" maxlength="20" autocomplete="off"></label>
+<p class="err" id="pne" role="alert"></p>
+<div class="foot"><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
+<div id="gate" hidden><form id="fg"><h2>계모임 회비 통장</h2><p id="gt"></p><input id="gpin" maxlength="20" autocomplete="off" aria-label="모임 비밀번호"><p id="ge" role="alert"></p><button>들어가기</button></form></div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">되돌리기</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),FEE=30000;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const n=v=>Number.isFinite(+v)?+v:0,won=v=>n(v).toLocaleString('ko-KR')+'원';
+const monT=m=>{const[a,b]=String(m).split('-');return a+'년 '+(+b)+'월'};
+const got={members:null,dues:null,tx:null,bank:null,news:null,chat:null};
+let month=today().slice(0,7),filter='all',per='',kind='in',edit=null,who=null,undoFn=null,tt=0;
+const nameOf=id=>got.members?.find(m=>m.id===id)?.name||'회원';
+const entries=()=>[
+  ...got.dues.map(d=>({id:d.id,due:d.month,type:'in',amount:n(d.amount),date:String(d.date||''),desc:monT(d.month)+' 회비 · '+nameOf(d.member),at:n(d.at)})),
+  ...got.tx.map(t=>({id:t.id,type:t.type==='out'?'out':'in',amount:n(t.amount),date:String(t.date||''),desc:t.desc,at:n(t.at)}))
+].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+const sum=(l,t)=>l.reduce((s,e)=>s+(e.type===t?e.amount:0),0);
+function draw(){
+  $('mon').textContent=monT(month);
+  if(got.members&&got.dues){
+    const ms=[...got.members].sort((a,b)=>n(a.order)-n(b.order)),paid=new Set(got.dues.filter(d=>d.month===month).map(d=>d.member));
+    const c=ms.filter(m=>paid.has(m.id)).length;
+    $('dsum').textContent=!ms.length?'등록된 회원이 없습니다.':c===ms.length?'모두 냈습니다.':`${c}명 납부, ${ms.length-c}명 미납`;
+    $('seats').innerHTML=ms.map(m=>{const y=paid.has(m.id);return `<li class="${y?'on':''}"><button class="seal" data-pay="${esc(m.id)}" aria-pressed="${y}" aria-label="${esc(m.name)} 회비 ${y?'납부함':'미납'}">${y?'납부':'미납'}</button><button class="nm" data-nm="${esc(m.id)}">${esc(m.name)}<small>이름 수정</small></button></li>`}).join('');
+  }
+  const k=got.bank,has=k&&(k.bank||k.no||k.owner);
+  $('binfo').textContent=has?[k.bank,k.no,k.owner&&'예금주 '+k.owner].filter(Boolean).join('  '):'아직 적지 않았습니다.';
+  $('bedit').textContent=has?'고치기':'통장 적기';$('bcopy').hidden=!(k&&k.no);
+  if(!(got.dues&&got.tx&&got.members))return;
+  const all=entries(),ti=sum(all,'in'),to=sum(all,'out');
+  $('bal').textContent=won(ti-to);$('tin').textContent=won(ti);$('tout').textContent=won(to);
+  const ps=[...new Set(all.map(e=>e.date.slice(0,7)))].filter(Boolean);
+  if(per&&!ps.includes(per))per='';
+  $('per').innerHTML='<option value="">모든 기간</option>'+ps.map(m=>`<option value="${esc(m)}">${esc(monT(m))}</option>`).join('');$('per').value=per;
+  const inP=all.filter(e=>!per||e.date.startsWith(per)),l=inP.filter(e=>filter==='all'||e.type===filter);
+  $('psum').innerHTML=per?`${esc(monT(per))} 수입 <b class="i">${won(sum(inP,'in'))}</b>, 지출 <b class="o">${won(sum(inP,'out'))}</b>`:'';
+  $('rows').innerHTML=l.map(e=>`<li><button ${e.due?`data-due="${esc(e.due)}"`:`data-tx="${esc(e.id)}"`}><span>${esc(e.desc)}</span><b class="num ${e.type==='in'?'i':'o'}">${e.type==='in'?'+':'−'}${won(e.amount)}</b><small>${esc(e.date.replaceAll('-','.'))} ${e.type==='in'?'수입':'지출'}</small></button></li>`).join('')||`<li class="none">${all.length?'여기에 해당하는 내역이 없습니다.':'아직 내역이 없습니다. 회비 도장을 찍거나 수입·지출을 적어 보세요. 지금까지 모은 돈은 수입에 이월금으로 적으면 됩니다.'}</li>`;
+}
+function note(t){$('note').textContent=t||'';$('note').hidden=!t}
+function toast(t,u){clearTimeout(tt);$('tmsg').textContent=t;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,7000)}
+const why=e=>typeof e==='string'?e:'저장하지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.';
+let pin='',seq=0,pend=0,first=false;
+try{pin=localStorage.getItem('moimpin')||''}catch{}
+const keep=p=>{pin=p;try{localStorage.setItem('moimpin',p)}catch{}};
+// 구글 로그인 정보 없이 부르므로 계정이 여러 개여도 열립니다.
+const API='https://script.google.com/macros/s/AKfycbxGUyhpTWlFZFctoeqVsSTlr1zPhUSoV9vUTvGp-AZsoFSEEBEMFT_6VSaTQ3zY5UZ4/exec';
+const rpc=(pin,op,a)=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({pin,op,a:a||{}})}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+function gate(r){first=r.need==='first';$('gt').textContent=first?'처음 여셨네요. 회원들과 함께 쓸 모임 비밀번호를 정해 주세요. (4자 이상)':'모임 비밀번호를 적어 주세요.';$('ge').textContent=r.err||'';$('gate').hidden=false}
+function apply(r){got.members=r.members;got.dues=r.dues;got.tx=r.tx;got.bank=r.bank;got.news=r.news;got.chat=r.chat;$('gate').hidden=true;note('');draw();social()}
+async function send(op,a){
+  if(pend)throw'앞의 내용을 저장하는 중입니다. 잠시만 기다려 주세요.';
+  pend++;seq++;toast('저장하는 중…');
+  try{const r=await rpc(pin,op,a);if(r.need){$('toast').hidden=true;gate(r);throw'비밀번호를 다시 적어 주세요.'}if(r.err)throw r.err;apply(r)}
+  finally{pend--;$('toast').hidden=true}
+}
+async function load(){
+  if(pend)return;const s=++seq;
+  try{const r=await rpc(pin,'load');if(s!==seq)return;r.need?gate(r):r.err?note(r.err):apply(r)}
+  catch{if(s===seq){note('자료를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');if(!got.tx)$('bal').textContent='확인 중'}}
+}
+const undoTo=(op,a)=>()=>send(op,a).then(()=>toast('되돌렸습니다.')).catch(e=>toast(why(e)));
+const strip=({_r,...r})=>r;
+async function pay(id){
+  const old=got.dues.find(d=>d.id===month+'_'+id),nm=nameOf(id),m=monT(month),base={month,member:id};
+  try{
+    if(old){await send('due',{...base,on:false});toast(`${nm} ${m} 납부를 취소했습니다.`,undoTo('due',{...base,on:true,date:old.date,at:old.at}))}
+    else{await send('due',{...base,on:true,date:today()});toast(`${nm} ${m} 회비를 받았습니다.`,undoTo('due',{...base,on:false}))}
+  }catch(e){toast(why(e))}
+}
+function openTx(k,t){
+  kind=k;edit=t?t.id:null;
+  $('txh').textContent=(k==='in'?'수입 ':'지출 ')+(t?'수정':'적기');
+  $('amt').value=t?n(t.amount).toLocaleString('ko-KR'):'';$('desc').value=t?.desc??'';$('date').value=t?.date||today();
+  $('desc').placeholder=k==='in'?'예: 이월금, 찬조금':'예: 저녁 식사비';
+  $('del').hidden=!t;$('txe').textContent='';$('dtx').showModal();
+}
+function openNm(id){who=id;$('name').value=nameOf(id);$('nme').textContent='';$('dnm').showModal()}
+$('amt').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d?(+d).toLocaleString('ko-KR'):''};
+$('ftx').onsubmit=async e=>{
+  e.preventDefault();
+  const amount=+$('amt').value.replace(/\D/g,''),desc=$('desc').value.trim(),date=$('date').value;
+  if(!amount||!desc||!date){$('txe').textContent=!amount?'금액을 적어 주세요.':!desc?'내용을 적어 주세요.':'날짜를 골라 주세요.';return}
+  const old=edit&&got.tx?.find(t=>t.id===edit),id=edit||(edit=Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  try{await send('tx',{id,type:kind,amount,desc,date,at:old?.at||Date.now()});$('dtx').close();toast('저장했습니다.',old?undoTo('tx',strip(old)):undoTo('deltx',{id}))}
+  catch(x){$('txe').textContent=why(x)}
+};
+$('del').onclick=async()=>{
+  const old=got.tx?.find(t=>t.id===edit);if(!old)return $('dtx').close();
+  try{await send('deltx',{id:old.id});$('dtx').close();toast('내역을 삭제했습니다.',undoTo('tx',strip(old)))}catch(x){$('txe').textContent=why(x)}
+};
+$('fnm').onsubmit=async e=>{
+  e.preventDefault();const name=$('name').value.trim(),old=got.members?.find(m=>m.id===who);
+  if(!name){$('nme').textContent='이름을 적어 주세요.';return}
+  if(!old||old.name===name)return $('dnm').close();
+  try{await send('name',{id:who,name});$('dnm').close();toast('이름을 바꿨습니다.',undoTo('name',{id:old.id,name:old.name}))}catch(x){$('nme').textContent=why(x)}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab)show(d.tab);
+  else if(d.dp)delPost(d.w,d.dp);
+  else if(d.en)openNews(got.news.find(x=>x.id===d.en));
+  else if('x'in d)b.closest('dialog').close();
+  else if(d.pay)pay(d.pay);
+  else if(d.nm)openNm(d.nm);
+  else if(d.tx){const t=got.tx.find(x=>x.id===d.tx);if(t)openTx(t.type==='out'?'out':'in',t)}
+  else if(d.due){month=d.due;draw();document.querySelector('.dues').scrollIntoView()}
+  else if(d.f){filter=d.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}
+});
+const step=k=>{const[y,m]=month.split('-').map(Number),d=new Date(y,m-1+k,1);month=d.getFullYear()+'-'+p2(d.getMonth()+1);draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('addin').onclick=()=>openTx('in');$('addout').onclick=()=>openTx('out');
+$('per').onchange=e=>{per=e.target.value;draw()};
+$('undo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;f?.()};
+$('bedit').onclick=()=>{const k=got.bank||{};$('bbank').value=k.bank||'';$('bno').value=k.no||'';$('bown').value=k.owner||'';$('bke').textContent='';$('dbk').showModal()};
+$('fbk').onsubmit=async e=>{e.preventDefault();try{await send('bank',{bank:$('bbank').value,no:$('bno').value,owner:$('bown').value});$('dbk').close();toast('통장 정보를 저장했습니다.')}catch(x){$('bke').textContent=why(x)}};
+$('bcopy').onclick=async()=>{
+  const t=[got.bank.bank,got.bank.no].filter(Boolean).join(' ');let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{const i=document.createElement('textarea');i.value=t;document.body.append(i);i.select();try{ok=document.execCommand('copy')}catch{}i.remove()}
+  toast(ok?'계좌번호를 복사했습니다.':'복사하지 못했습니다. 번호를 길게 눌러 복사해 주세요.');
+};
+$('chpin').onclick=()=>{$('npin').value='';$('pne').textContent='';$('dpn').showModal()};
+$('fpn').onsubmit=async e=>{e.preventDefault();const p=$('npin').value.trim();
+  try{await send('pin',{pin:p});keep(p);$('dpn').close();toast('비밀번호를 바꿨습니다. 회원들께 새 비밀번호를 알려 주세요.')}catch(x){$('pne').textContent=why(x)}};
+$('fg').onsubmit=async e=>{e.preventDefault();if(pend)return;const p=$('gpin').value.trim();pend++;seq++;$('ge').textContent='확인하는 중…';
+  try{const r=first?await rpc('','first',{pin:p}):await rpc(p,'load');if(r.need)gate(r);else if(r.err)$('ge').textContent=r.err;else{keep(p);$('gpin').value='';apply(r)}}
+  catch{$('ge').textContent='연결하지 못했습니다. 다시 해 주세요.'}finally{pend--}};
+let tab='book',me='',nid=null;
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch{return''}};
+me=mem('moimme')||'';const seen={news:+mem('moimnews')||0,chat:+mem('moimchat')||0};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const when=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+function opts(el){const v=el.value||me;el.innerHTML='<option value="">이름 고르기</option>'+got.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');el.value=v}
+function social(){
+  if(!got.members||!got.news||!got.chat)return;
+  const ns=[...got.news].sort((a,b)=>b.at-a.at),low=innerHeight+scrollY>document.body.scrollHeight-160;
+  $('news').innerHTML=ns.map(p=>`<li><div class="h"><small>${esc(nameOf(p.member))}, ${esc(when(p.at))}</small><span><button data-en="${esc(p.id)}">고치기</button><button data-w="공지" data-dp="${esc(p.id)}">삭제</button></span></div><p>${esc(p.text)}</p></li>`).join('')||'<li class="none">아직 공지가 없습니다.</li>';
+  const h=got.chat.map(p=>`<li class="${p.member===me?'me':''}"><div class="h"><small>${esc(nameOf(p.member))}, ${esc(when(p.at))}</small><button data-w="대화" data-dp="${esc(p.id)}">삭제</button></div><p>${esc(p.text)}</p></li>`).join('')||'<li class="none">아직 대화가 없습니다. 첫 인사를 남겨 보세요.</li>';
+  if($('chat').innerHTML!==h)$('chat').innerHTML=h;
+  if(document.activeElement!==$('me'))opts($('me'));
+  $('pin1').hidden=!ns.length||tab!=='book';if(ns.length)$('pin1').firstChild.textContent='공지: '+ns[0].text;
+  for(const k of['news','chat']){const t=Math.max(0,...got[k].map(p=>p.at));if(tab===k&&t>seen[k]){seen[k]=t;mem('moim'+k,t)}document.querySelector(`#tabs [data-tab=${k}] i`).hidden=t<=seen[k]}
+  if(tab==='chat'&&low)scrollTo(0,document.body.scrollHeight);
+}
+function show(t){tab=t;for(const k of['book','news','chat']){$('p-'+k).hidden=k!==t;document.querySelector(`#tabs [data-tab=${k}]`).setAttribute('aria-selected',k===t)}
+  document.querySelector('header').hidden=t!=='book';social();scrollTo(0,t==='chat'?document.body.scrollHeight:0);if(t!=='book')load()}
+async function delPost(where,id){const p=got[where==='공지'?'news':'chat'].find(x=>x.id===id);if(!p)return;
+  try{await send('delpost',{where,id});toast('삭제했습니다.',undoTo('post',{where,...strip(p)}))}catch(e){toast(why(e))}}
+function openNews(p){nid=p||null;$('nwh').textContent=p?'공지 고치기':'공지 쓰기';$('nwho').value='';opts($('nwho'));if(p)$('nwho').value=p.member;$('ntext').value=p?.text||'';$('nwe').textContent='';$('dnw').showModal()}
+$('addnews').onclick=()=>got.members&&openNews();
+$('me').onchange=e=>{me=e.target.value;mem('moimme',me);social()};
+$('fnw').onsubmit=async e=>{e.preventDefault();const member=$('nwho').value,text=$('ntext').value.trim();
+  if(!member||!text){$('nwe').textContent=member?'내용을 적어 주세요.':'쓰는 사람을 골라 주세요.';return}
+  try{await send('post',{where:'공지',id:nid?.id||newId(),member,text,at:nid?.at});$('dnw').close();toast('공지를 저장했습니다.')}catch(x){$('nwe').textContent=why(x)}};
+$('fch').onsubmit=async e=>{e.preventDefault();const text=$('say').value.trim();if(!me){toast('내 이름을 먼저 골라 주세요.');$('me').focus();return}if(!text)return;
+  try{await send('post',{where:'대화',id:newId(),member:me,text});$('say').value='';scrollTo(0,document.body.scrollHeight)}catch(x){toast(why(x))}};
+setInterval(()=>tab==='chat'&&idle(),12000);
+draw();load();
+const idle=()=>!document.hidden&&$('gate').hidden&&!document.querySelector('dialog[open]')&&load();
+setInterval(idle,60000);document.addEventListener('visibilitychange',idle);
+}
+</script>
+</body>
+</html>
