@@ -125,6 +125,7 @@ dialog label{display:block;margin-top:14px;font-weight:500}dialog input{width:10
 <p class="err" id="txe" role="alert"></p>
 <div class="foot"><button type="button" class="del" id="del">삭제</button><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
 <dialog id="dnm" aria-labelledby="nmh"><form id="fnm"><h2 id="nmh">회원 이름 수정</h2>
+<p style="margin-top:10px">이 폰에서만 바뀌고 다른 회원 화면은 그대로입니다. 비워 두고 저장하면 원래 이름으로 돌아갑니다.</p>
 <label>이름<input id="name" maxlength="20" autocomplete="off"></label>
 <p class="err" id="nme" role="alert"></p>
 <div class="foot"><button type="button" data-x>닫기</button><button class="main">저장</button></div></form></dialog>
@@ -192,7 +193,11 @@ const keep=p=>{pin=p;try{localStorage.setItem('moimpin',p)}catch{}};
 const API='https://script.google.com/macros/s/AKfycbxGUyhpTWlFZFctoeqVsSTlr1zPhUSoV9vUTvGp-AZsoFSEEBEMFT_6VSaTQ3zY5UZ4/exec';
 const rpc=(pin,op,a)=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({pin,op,a:a||{}})}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 function gate(r){first=r.need==='first';$('gt').textContent=first?'처음 여셨네요. 회원들과 함께 쓸 모임 비밀번호를 정해 주세요. (4자 이상)':'모임 비밀번호를 적어 주세요.';$('ge').textContent=r.err||'';$('gate').hidden=false}
-function apply(r){got.members=r.members;got.dues=r.dues;got.tx=r.tx;got.bank=r.bank;got.news=r.news;got.chat=r.chat;$('gate').hidden=true;note('');draw();social()}
+let my={};try{my=JSON.parse(localStorage.getItem('moimnames'))||{}}catch{}
+// 고친 이름은 이 폰에만 저장하고 장부에는 보내지 않습니다.
+const named=l=>l.map(m=>{const orig=m.orig||m.name;return{...m,orig,name:my[m.id]||orig}});
+function setName(id,v){const o=got.members.find(m=>m.id===id).orig;if(v&&v!==o)my[id]=v;else delete my[id];let ok=true;try{localStorage.setItem('moimnames',JSON.stringify(my))}catch{ok=false}got.members=named(got.members);draw();social();return ok}
+function apply(r){got.members=named(r.members);got.dues=r.dues;got.tx=r.tx;got.bank=r.bank;got.news=r.news;got.chat=r.chat;$('gate').hidden=true;note('');draw();social()}
 async function send(op,a){
   if(pend)throw'앞의 내용을 저장하는 중입니다. 잠시만 기다려 주세요.';
   pend++;seq++;toast('저장하는 중…');
@@ -236,9 +241,9 @@ $('del').onclick=async()=>{
 };
 $('fnm').onsubmit=async e=>{
   e.preventDefault();const name=$('name').value.trim(),old=got.members?.find(m=>m.id===who);
-  if(!name){$('nme').textContent='이름을 적어 주세요.';return}
   if(!old||old.name===name)return $('dnm').close();
-  try{await send('name',{id:who,name});$('dnm').close();toast('이름을 바꿨습니다.',undoTo('name',{id:old.id,name:old.name}))}catch(x){$('nme').textContent=why(x)}
+  const ok=setName(old.id,name);$('dnm').close();
+  toast(!ok?'이 브라우저는 이름을 저장할 수 없어 닫으면 원래대로 돌아갑니다.':name&&name!==old.orig?'이 폰에서만 이름을 바꿨습니다.':'원래 이름으로 돌렸습니다.',()=>{setName(old.id,old.name)});
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
